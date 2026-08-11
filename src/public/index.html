@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Space — Advanced REST API Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-surface-subtle: #f1f5f9;
+      
+      --border-light: #e2e8f0;
+      --border-active: #818cf8;
+      
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --text-subtle: #94a3b8;
+      
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-subtle: #e0e7ff;
+      
+      --emerald-bg: #ecfdf5;
+      --emerald-text: #047857;
+      --emerald-border: #a7f3d0;
+      
+      --rose-bg: #fff1f2;
+      --rose-text: #be123c;
+      --rose-border: #fecdd3;
+      
+      --amber-bg: #fffbeb;
+      --amber-text: #b45309;
+      --amber-border: #fde68a;
+
+      --code-bg: #0b0f19;
+      --code-text: #38bdf8;
+      
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 20px;
+      
+      --shadow-soft: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.03);
+      --shadow-hover: 0 12px 28px -4px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+      --shadow-modal: 0 24px 48px -12px rgba(15, 23, 42, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 5rem;
+    }
+
+    /* Top Banner / Announcement */
+    .top-announcement {
+      background: linear-gradient(90deg, #312e81 0%, #4338ca 100%);
+      color: #e0e7ff;
+      padding: 0.5rem 1.5rem;
+      font-size: 0.825rem;
+      font-weight: 500;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .top-announcement a {
+      color: #ffffff;
+      text-decoration: underline;
+      font-weight: 600;
+    }
+
+    /* Navigation Bar */
+    .nav-bar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-light);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .nav-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--primary), #6366f1);
+      color: #ffffff;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.2rem;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-tag {
+      font-size: 0.775rem;
+      color: var(--text-muted);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 0.85rem;
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      border-radius: 9999px;
+      color: var(--emerald-text);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--emerald-text);
+      border-radius: 50%;
+    }
+
+    /* Layout Containers */
+    .app-viewport {
+      max-width: 1280px;
+      margin: 2rem auto 0;
+      padding: 0 1.5rem;
+    }
+
+    .hero-section {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+    }
+
+    .hero-title {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-main);
+    }
+
+    .hero-subtitle {
+      color: var(--text-muted);
+      font-size: 0.975rem;
+      margin-top: 0.3rem;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1.2rem;
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      font-family: inherit;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.4);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-surface);
+      border-color: var(--border-light);
+      color: var(--text-main);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-surface-subtle);
+      border-color: #cbd5e1;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-surface-subtle);
+      color: var(--text-main);
+    }
+
+    .btn-danger-light {
+      background-color: var(--rose-bg);
+      border-color: var(--rose-border);
+      color: var(--rose-text);
+    }
+
+    .btn-danger-light:hover {
+      background-color: #ffe4e6;
+    }
+
+    .btn-sm {
+      padding: 0.4rem 0.8rem;
+      font-size: 0.8rem;
+      border-radius: var(--radius-sm);
+    }
+
+    /* Dashboard Metrics Cards */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .metric-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem 1.5rem;
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary), #818cf8);
+    }
+
+    .metric-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .metric-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-top: 0.35rem;
+      letter-spacing: -0.02em;
+    }
+
+    .metric-sub {
+      font-size: 0.775rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    /* Main Grid Layout */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1.75rem;
+      margin-bottom: 2.5rem;
+    }
+
+    @media (max-width: 980px) {
+      .dashboard-grid { grid-template-columns: 1fr; }
+    }
+
+    .surface-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .surface-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .surface-title-group h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .surface-title-group p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Search & Filter Toolbar */
+    .toolbar-row {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .search-box-wrap {
+      flex: 1;
+      position: relative;
+      min-width: 240px;
+    }
+
+    .search-input-field {
+      width: 100%;
+      padding: 0.65rem 1rem 0.65rem 2.4rem;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      font-size: 0.9rem;
+      outline: none;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .search-input-field:focus {
+      border-color: var(--border-active);
+      box-shadow: 0 0 0 3px var(--primary-subtle);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.85rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-subtle);
+      font-size: 0.9rem;
+      pointer-events: none;
+    }
+
+    .kbd-shortcut {
+      position: absolute;
+      right: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: 4px;
+      padding: 0.15rem 0.4rem;
+      font-size: 0.7rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-muted);
+    }
+
+    .filter-tabs {
+      display: flex;
+      background: var(--bg-surface-subtle);
+      padding: 3px;
+      border-radius: var(--radius-md);
+      gap: 2px;
+    }
+
+    .filter-tab-btn {
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-tab-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      box-shadow: var(--shadow-soft);
+    }
+
+    /* Views: Table vs Card Grid */
+    .view-toggle {
+      display: flex;
+      gap: 2px;
+      background: var(--bg-surface-subtle);
+      padding: 3px;
+      border-radius: var(--radius-md);
+    }
+
+    .view-btn {
+      border: none;
+      background: transparent;
+      padding: 0.45rem 0.75rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .view-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      box-shadow: var(--shadow-soft);
+    }
+
+    /* User Cards Grid */
+    .user-cards-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .user-card-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-soft);
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .user-card-item:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+      border-color: #cbd5e1;
+    }
+
+    .user-card-header {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .user-avatar-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #c7d2fe 0%, #a5b4fc 100%);
+      color: var(--primary-hover);
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .user-card-name {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text-main);
+    }
+
+    .user-card-id {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .user-card-body {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+    }
+
+    .user-card-info-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.35rem;
+    }
+
+    .user-card-actions {
+      display: flex;
+      gap: 0.5rem;
+      border-top: 1px solid var(--border-light);
+      padding-top: 0.85rem;
+    }
+
+    /* Table View */
+    .table-wrapper {
+      overflow-x: auto;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      background: var(--bg-surface-subtle);
+      padding: 0.75rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    td {
+      padding: 0.9rem 1rem;
+      border-bottom: 1px solid var(--border-light);
+      font-size: 0.9rem;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background-color: #f8fafc; }
+
+    /* Interactive API Console Tabs */
+    .preset-scenarios {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+    }
+
+    .preset-chip {
+      padding: 0.3rem 0.7rem;
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: 9999px;
+      font-size: 0.775rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .preset-chip:hover {
+      background: var(--primary-subtle);
+      color: var(--primary);
+      border-color: #a5b4fc;
+    }
+
+    .form-group {
+      margin-bottom: 1.1rem;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.825rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 0.65rem 0.9rem;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      background: var(--bg-surface);
+      transition: all 0.15s ease;
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--border-active);
+      box-shadow: 0 0 0 3px var(--primary-subtle);
+    }
+
+    .form-textarea {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.825rem;
+      resize: vertical;
+    }
+
+    .code-output-container {
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-light);
+    }
+
+    .code-output-header {
+      background: #1e293b;
+      color: #94a3b8;
+      padding: 0.6rem 1rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .code-box {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 1.1rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.825rem;
+      max-height: 250px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    /* Method Badges */
+    .badge-method {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .m-get { background: #e0f2fe; color: #0369a1; }
+    .m-post { background: #dcfce7; color: #15803d; }
+    .m-put { background: #fef3c7; color: #b45309; }
+    .m-patch { background: #fae8ff; color: #86198f; }
+    .m-delete { background: #fee2e2; color: #b91c1c; }
+
+    /* Audit Log Feed */
+    .activity-feed {
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .activity-item {
+      display: flex;
+      gap: 0.75rem;
+      font-size: 0.825rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .activity-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .activity-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--primary-subtle);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.75rem;
+      flex-shrink: 0;
+    }
+
+    .activity-time {
+      font-size: 0.725rem;
+      color: var(--text-subtle);
+    }
+
+    /* Toast System */
+    .toast-system {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .toast-card {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 0.85rem 1.35rem;
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-modal);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      animation: toastSlide 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes toastSlide {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-backdrop.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-surface {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      width: 90%;
+      max-width: 480px;
+      padding: 2rem;
+      box-shadow: var(--shadow-modal);
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .modal-top h3 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .modal-close-btn {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Announcement Bar -->
+  <div class="top-announcement">
+    <span>✨ User Management RESTful API & Workspace — Fully Operational</span>
+    <div>
+      <a href="/User_Management_API.postman_collection.json" download>Export Postman Collection (v2.1)</a>
+    </div>
+  </div>
+
+  <!-- Main Navigation -->
+  <nav class="nav-bar">
+    <div class="nav-container">
+      <div class="brand-group">
+        <div class="brand-mark">U</div>
+        <div>
+          <div class="brand-title">UserSpace</div>
+          <div class="brand-tag">REST API Platform</div>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          <span>API Online</span>
+        </div>
+        <a href="/api-docs" target="_blank" class="btn btn-secondary btn-sm">Swagger OpenAPI Docs</a>
+        <button class="btn btn-primary btn-sm" onclick="openAddUserModal()">+ Add User</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Viewport Area -->
+  <div class="app-viewport">
+    
+    <!-- Hero Section -->
+    <div class="hero-section">
+      <div>
+        <h1 class="hero-title">User Directory & API Explorer</h1>
+        <p class="hero-subtitle">Manage system users, test endpoints with live JSON payloads, and inspect server responses.</p>
+      </div>
+      <div style="display: flex; gap: 0.75rem;">
+        <button class="btn btn-secondary" onclick="resetSeedData()">Restore Default Seed Data</button>
+        <button class="btn btn-primary" onclick="openAddUserModal()">+ Add New User</button>
+      </div>
+    </div>
+
+    <!-- Live Metrics Grid -->
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-title">Total Active Users</div>
+        <div class="metric-value" id="metricTotalUsers">0</div>
+        <div class="metric-sub">Registered user records</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-title">Average Age</div>
+        <div class="metric-value" id="metricAvgAge">--</div>
+        <div class="metric-sub">Across directory population</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-title">Data Storage</div>
+        <div class="metric-value" style="font-size: 1.25rem; margin-top: 0.6rem;">JSON File Store</div>
+        <div class="metric-sub">Synchronized in real-time</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-title">Latest Activity</div>
+        <div class="metric-value" style="font-size: 1.1rem; margin-top: 0.75rem;" id="metricLatestActivity">System Ready</div>
+        <div class="metric-sub">Real-time audit log</div>
+      </div>
+    </div>
+
+    <!-- Dashboard Main Grid -->
+    <div class="dashboard-grid">
+      
+      <!-- User Directory Card -->
+      <div class="surface-card">
+        <div class="surface-header">
+          <div class="surface-title-group">
+            <h2>User Members</h2>
+            <p>Browse, filter, edit, and delete user entries</p>
+          </div>
+          <div style="display: flex; gap: 0.5rem; align-items: center;">
+            <div class="view-toggle">
+              <button class="view-btn active" id="viewBtnCards" onclick="setViewMode('cards')">Cards</button>
+              <button class="view-btn" id="viewBtnTable" onclick="setViewMode('table')">Table</button>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="fetchUsers()">Refresh</button>
+          </div>
+        </div>
+
+        <!-- Search & Filter Controls -->
+        <div class="toolbar-row">
+          <div class="search-box-wrap">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchInput" class="search-input-field" placeholder="Search by name or email..." oninput="debounceFetch()">
+            <span class="kbd-shortcut">/</span>
+          </div>
+
+          <div class="filter-tabs">
+            <button class="filter-tab-btn active" onclick="setAgeFilter('all', this)">All</button>
+            <button class="filter-tab-btn" onclick="setAgeFilter('under25', this)">&lt; 25</button>
+            <button class="filter-tab-btn" onclick="setAgeFilter('25to35', this)">25 - 35</button>
+            <button class="filter-tab-btn" onclick="setAgeFilter('above35', this)">36+</button>
+          </div>
+        </div>
+
+        <!-- Cards View -->
+        <div id="cardsView" class="user-cards-container">
+          <div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 3rem;">Loading user directory...</div>
+        </div>
+
+        <!-- Table View (Hidden by default) -->
+        <div id="tableView" class="table-wrapper" style="display: none;">
+          <table>
+            <thead>
+              <tr>
+                <th>User Profile</th>
+                <th>Email Address</th>
+                <th>Age</th>
+                <th style="text-align: right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="userTableBody">
+              <tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Loading user directory...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Interactive API Console -->
+      <div>
+        <div class="surface-card" style="margin-bottom: 1.5rem;">
+          <div class="surface-header">
+            <div class="surface-title-group">
+              <h2>API Playground</h2>
+              <p>Test live CRUD endpoints directly</p>
+            </div>
+          </div>
+
+          <!-- Quick Test Presets -->
+          <div class="preset-scenarios">
+            <span style="font-size:0.75rem; font-weight:700; color:var(--text-muted); display:flex; align-items:center;">PRESETS:</span>
+            <button class="preset-chip" onclick="loadPreset('GET')">GET Users</button>
+            <button class="preset-chip" onclick="loadPreset('POST_VALID')">POST User</button>
+            <button class="preset-chip" onclick="loadPreset('POST_INVALID')">Trigger 400 Error</button>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Method & Endpoint</label>
+            <div style="display: flex; gap: 0.5rem;">
+              <select id="apiMethod" class="form-select" style="width: 110px;">
+                <option value="GET">GET</option>
+                <option value="POST">POST</option>
+                <option value="PUT">PUT</option>
+                <option value="PATCH">PATCH</option>
+                <option value="DELETE">DELETE</option>
+              </select>
+              <input type="text" id="apiEndpoint" class="form-input" value="/api/users">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">JSON Request Body</label>
+            <textarea id="apiPayload" class="form-textarea" rows="4" placeholder='{ "name": "Jane Doe", "email": "jane@example.com", "age": 28 }'></textarea>
+          </div>
+
+          <button class="btn btn-primary" style="width: 100%; margin-bottom: 1.25rem;" onclick="runApiTest()">Send Request</button>
+
+          <div class="code-output-container">
+            <div class="code-output-header">
+              <span>HTTP Response</span>
+              <span id="apiStatus" style="color: #38bdf8;">--</span>
+            </div>
+            <div class="code-box" id="apiResponse">// Click "Send Request" to view JSON payload response</div>
+          </div>
+        </div>
+
+        <!-- Audit Activity Feed Card -->
+        <div class="surface-card">
+          <div class="surface-header" style="margin-bottom: 1rem;">
+            <div class="surface-title-group">
+              <h2 style="font-size: 1rem;">Live Activity Feed</h2>
+            </div>
+          </div>
+          <div class="activity-feed" id="activityFeed">
+            <div class="activity-item">
+              <div class="activity-icon">✓</div>
+              <div>
+                <div style="font-weight:600; color:var(--text-main);">Workspace Initialized</div>
+                <div class="activity-time">Just now</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- API Reference Table -->
+    <div class="surface-card">
+      <div class="surface-header">
+        <div class="surface-title-group">
+          <h2>REST API Specification</h2>
+          <p>Complete route map, parameters, and input validation requirements</p>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>Endpoint Path</th>
+              <th>Description</th>
+              <th>Validation & Params</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge-method m-get">GET</span></td>
+              <td><code>/api/users</code></td>
+              <td>Retrieve list of users</td>
+              <td>Optional: <code>?search=</code>, <code>?sortBy=</code>, <code>?page=</code>, <code>?limit=</code></td>
+            </tr>
+            <tr>
+              <td><span class="badge-method m-get">GET</span></td>
+              <td><code>/api/users/:id</code></td>
+              <td>Get single user details</td>
+              <td>Path parameter: <code>id</code></td>
+            </tr>
+            <tr>
+              <td><span class="badge-method m-post">POST</span></td>
+              <td><code>/api/users</code></td>
+              <td>Create new user record</td>
+              <td>Required: <code>name</code> (2+ chars), <code>email</code> (unique), <code>age</code> (0-120)</td>
+            </tr>
+            <tr>
+              <td><span class="badge-method m-put">PUT</span></td>
+              <td><code>/api/users/:id</code></td>
+              <td>Full update of user record</td>
+              <td>Required: <code>name</code>, <code>email</code>, <code>age</code></td>
+            </tr>
+            <tr>
+              <td><span class="badge-method m-patch">PATCH</span></td>
+              <td><code>/api/users/:id</code></td>
+              <td>Partial update of user record</td>
+              <td>Provide at least one: <code>name</code>, <code>email</code>, or <code>age</code></td>
+            </tr>
+            <tr>
+              <td><span class="badge-method m-delete">DELETE</span></td>
+              <td><code>/api/users/:id</code></td>
+              <td>Delete user from system</td>
+              <td>Path parameter: <code>id</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- User Modal (Add / Edit) -->
+  <div class="modal-backdrop" id="userModal">
+    <div class="modal-surface">
+      <div class="modal-top">
+        <h3 id="modalTitle">Add User Member</h3>
+        <button class="modal-close-btn" onclick="closeModal()">&times;</button>
+      </div>
+      <form id="userForm" onsubmit="saveUser(event)">
+        <input type="hidden" id="userId">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input type="text" id="userName" class="form-input" placeholder="e.g. Alice Smith" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" id="userEmail" class="form-input" placeholder="e.g. alice@example.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Age</label>
+          <input type="number" id="userAge" class="form-input" placeholder="e.g. 28" min="0" max="120" required>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.75rem;">
+          <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveUserBtn">Save Member</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-system" id="toastSystem"></div>
+
+  <script>
+    let currentUsers = [];
+    let currentViewMode = 'cards';
+    let currentAgeFilter = 'all';
+    let fetchDebounceTimer;
+
+    function debounceFetch() {
+      clearTimeout(fetchDebounceTimer);
+      fetchDebounceTimer = setTimeout(renderDirectory, 250);
+    }
+
+    function pushActivity(message) {
+      const feed = document.getElementById('activityFeed');
+      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      
+      const item = document.createElement('div');
+      item.className = 'activity-item';
+      item.innerHTML = `
+        <div class="activity-icon">⚡</div>
+        <div>
+          <div style="font-weight:600; color:var(--text-main);">${escapeHtml(message)}</div>
+          <div class="activity-time">${timeStr}</div>
+        </div>
+      `;
+      
+      feed.insertBefore(item, feed.firstChild);
+      if (feed.children.length > 8) feed.removeChild(feed.lastChild);
+
+      document.getElementById('metricLatestActivity').textContent = message;
+    }
+
+    function showToast(message, type = 'info') {
+      const system = document.getElementById('toastSystem');
+      const card = document.createElement('div');
+      card.className = 'toast-card';
+      card.innerHTML = `<span>${type === 'error' ? '⚠️' : '✓'}</span><span>${escapeHtml(message)}</span>`;
+      system.appendChild(card);
+
+      setTimeout(() => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateX(100%)';
+        card.style.transition = 'all 0.3s ease';
+        setTimeout(() => card.remove(), 300);
+      }, 3500);
+    }
+
+    function getInitials(name) {
+      if (!name) return '?';
+      const parts = name.trim().split(' ');
+      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+      return name.slice(0, 2).toUpperCase();
+    }
+
+    async function fetchUsers() {
+      try {
+        const res = await fetch('/api/users');
+        const data = await res.json();
+        if (data.success && Array.isArray(data.data)) {
+          currentUsers = data.data;
+          renderDirectory();
+        }
+      } catch (err) {
+        showToast('Error connecting to REST API server', 'error');
+      }
+    }
+
+    function renderDirectory() {
+      const search = document.getElementById('searchInput').value.toLowerCase().trim();
+      
+      let filtered = currentUsers.filter(u => {
+        const matchesSearch = u.name.toLowerCase().includes(search) || u.email.toLowerCase().includes(search);
+        
+        let matchesAge = true;
+        if (currentAgeFilter === 'under25') matchesAge = u.age < 25;
+        else if (currentAgeFilter === '25to35') matchesAge = u.age >= 25 && u.age <= 35;
+        else if (currentAgeFilter === 'above35') matchesAge = u.age >= 36;
+
+        return matchesSearch && matchesAge;
+      });
+
+      // Update Metrics
+      document.getElementById('metricTotalUsers').textContent = currentUsers.length;
+      if (currentUsers.length > 0) {
+        const avg = Math.round(currentUsers.reduce((acc, u) => acc + (u.age || 0), 0) / currentUsers.length);
+        document.getElementById('metricAvgAge').textContent = `${avg} yrs`;
+      } else {
+        document.getElementById('metricAvgAge').textContent = '--';
+      }
+
+      // Render Cards View
+      const cardsContainer = document.getElementById('cardsView');
+      if (filtered.length === 0) {
+        cardsContainer.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 3rem;">No users found matching filter settings.</div>`;
+      } else {
+        cardsContainer.innerHTML = filtered.map(u => `
+          <div class="user-card-item">
+            <div>
+              <div class="user-card-header">
+                <div class="user-avatar-circle">${getInitials(u.name)}</div>
+                <div>
+                  <div class="user-card-name">${escapeHtml(u.name)}</div>
+                  <div class="user-card-id">ID: ${u.id}</div>
+                </div>
+              </div>
+              <div class="user-card-body">
+                <div class="user-card-info-row">
+                  <span>Email:</span>
+                  <strong style="color:var(--text-main);">${escapeHtml(u.email)}</strong>
+                </div>
+                <div class="user-card-info-row">
+                  <span>Age:</span>
+                  <strong style="color:var(--text-main);">${u.age} years old</strong>
+                </div>
+              </div>
+            </div>
+            <div class="user-card-actions">
+              <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="editUser('${u.id}')">Edit</button>
+              <button class="btn btn-danger-light btn-sm" style="flex:1;" onclick="deleteUser('${u.id}')">Delete</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Render Table View
+      const tbody = document.getElementById('userTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">No users found.</td></tr>`;
+      } else {
+        tbody.innerHTML = filtered.map(u => `
+          <tr>
+            <td>
+              <div style="display:flex; align-items:center; gap:0.75rem;">
+                <div class="user-avatar-circle" style="width:32px; height:32px; font-size:0.8rem;">${getInitials(u.name)}</div>
+                <div>
+                  <div style="font-weight:600;">${escapeHtml(u.name)}</div>
+                  <div style="font-size:0.75rem; color:var(--text-muted); font-family:monospace;">${u.id}</div>
+                </div>
+              </div>
+            </td>
+            <td>${escapeHtml(u.email)}</td>
+            <td>${u.age} yrs</td>
+            <td style="text-align: right;">
+              <button class="btn btn-secondary btn-sm" onclick="editUser('${u.id}')">Edit</button>
+              <button class="btn btn-danger-light btn-sm" onclick="deleteUser('${u.id}')">Delete</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function setViewMode(mode) {
+      currentViewMode = mode;
+      document.getElementById('viewBtnCards').classList.toggle('active', mode === 'cards');
+      document.getElementById('viewBtnTable').classList.toggle('active', mode === 'table');
+
+      document.getElementById('cardsView').style.display = mode === 'cards' ? 'grid' : 'none';
+      document.getElementById('tableView').style.display = mode === 'table' ? 'block' : 'none';
+    }
+
+    function setAgeFilter(filter, btn) {
+      currentAgeFilter = filter;
+      document.querySelectorAll('.filter-tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderDirectory();
+    }
+
+    function openAddUserModal() {
+      document.getElementById('modalTitle').textContent = 'Add New User';
+      document.getElementById('userId').value = '';
+      document.getElementById('userName').value = '';
+      document.getElementById('userEmail').value = '';
+      document.getElementById('userAge').value = '';
+      document.getElementById('userModal').classList.add('active');
+    }
+
+    async function editUser(id) {
+      const u = currentUsers.find(user => user.id === id);
+      if (u) {
+        document.getElementById('modalTitle').textContent = 'Edit Member Profile';
+        document.getElementById('userId').value = u.id;
+        document.getElementById('userName').value = u.name;
+        document.getElementById('userEmail').value = u.email;
+        document.getElementById('userAge').value = u.age;
+        document.getElementById('userModal').classList.add('active');
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('userModal').classList.remove('active');
+    }
+
+    async function saveUser(e) {
+      e.preventDefault();
+
+      const id = document.getElementById('userId').value;
+      const name = document.getElementById('userName').value;
+      const email = document.getElementById('userEmail').value;
+      const age = parseInt(document.getElementById('userAge').value, 10);
+
+      const url = id ? `/api/users/${id}` : '/api/users';
+      const method = id ? 'PUT' : 'POST';
+
+      try {
+        const res = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, age })
+        });
+        const data = await res.json();
+
+        if (res.ok && data.success) {
+          closeModal();
+          fetchUsers();
+          const actionMsg = id ? `Updated profile for '${name}'` : `Created user '${name}'`;
+          showToast(actionMsg);
+          pushActivity(actionMsg);
+        } else {
+          const errMsg = data.message || (data.details && data.details[0]?.message) || 'Validation failure';
+          showToast(errMsg, 'error');
+        }
+      } catch (err) {
+        showToast('Network error saving user', 'error');
+      }
+    }
+
+    async function deleteUser(id) {
+      const u = currentUsers.find(user => user.id === id);
+      const name = u ? u.name : id;
+
+      if (!confirm(`Are you sure you want to delete '${name}'?`)) return;
+
+      try {
+        const res = await fetch(`/api/users/${id}`, { method: 'DELETE' });
+        const data = await res.json();
+
+        if (res.ok && data.success) {
+          fetchUsers();
+          showToast(`Deleted '${name}'`);
+          pushActivity(`Deleted user '${name}'`);
+        } else {
+          showToast(data.message || 'Delete failed', 'error');
+        }
+      } catch (err) {
+        showToast('Network error while deleting user', 'error');
+      }
+    }
+
+    async function resetSeedData() {
+      if (!confirm('Reset user database back to original sample seed data?')) return;
+
+      try {
+        await fetch('/api/users/reset', { method: 'POST' });
+        fetchUsers();
+        showToast('Reset data store to seed default records');
+        pushActivity('Data store reset to seed data');
+      } catch (err) {
+        showToast('Failed to reset data', 'error');
+      }
+    }
+
+    function loadPreset(type) {
+      const methodEl = document.getElementById('apiMethod');
+      const endpointEl = document.getElementById('apiEndpoint');
+      const payloadEl = document.getElementById('apiPayload');
+
+      if (type === 'GET') {
+        methodEl.value = 'GET';
+        endpointEl.value = '/api/users';
+        payloadEl.value = '';
+      } else if (type === 'POST_VALID') {
+        methodEl.value = 'POST';
+        endpointEl.value = '/api/users';
+        payloadEl.value = JSON.stringify({ name: "David Miller", email: "david.miller@example.com", age: 31 }, null, 2);
+      } else if (type === 'POST_INVALID') {
+        methodEl.value = 'POST';
+        endpointEl.value = '/api/users';
+        payloadEl.value = JSON.stringify({ name: "A", email: "bad-email", age: -10 }, null, 2);
+      }
+    }
+
+    async function runApiTest() {
+      const method = document.getElementById('apiMethod').value;
+      const endpoint = document.getElementById('apiEndpoint').value;
+      const payloadText = document.getElementById('apiPayload').value;
+
+      const statusEl = document.getElementById('apiStatus');
+      const responseEl = document.getElementById('apiResponse');
+
+      responseEl.textContent = 'Sending HTTP request...';
+      statusEl.textContent = '...';
+
+      let options = { method, headers: { 'Content-Type': 'application/json' } };
+      if (['POST', 'PUT', 'PATCH'].includes(method) && payloadText.trim()) {
+        try {
+          JSON.parse(payloadText);
+          options.body = payloadText;
+        } catch (e) {
+          statusEl.textContent = 'Invalid JSON';
+          responseEl.textContent = 'Error: Body is not valid JSON string.';
+          return;
+        }
+      }
+
+      try {
+        const start = performance.now();
+        const res = await fetch(endpoint, options);
+        const ms = Math.round(performance.now() - start);
+        const data = await res.json();
+
+        statusEl.textContent = `${res.status} ${res.statusText} (${ms}ms)`;
+        responseEl.textContent = JSON.stringify(data, null, 2);
+
+        pushActivity(`Executed ${method} ${endpoint} (${res.status})`);
+
+        if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
+          fetchUsers();
+        }
+      } catch (err) {
+        statusEl.textContent = 'Error';
+        responseEl.textContent = `Network Error: ${err.message}`;
+      }
+    }
+
+    // Keyboard Shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        document.getElementById('searchInput').focus();
+      } else if (e.key === 'Escape') {
+        closeModal();
+      }
+    });
+
+    function escapeHtml(str) {
+      return (str || '').replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    // Initialize
+    fetchUsers();
+  </script>
+</body>
+</html>

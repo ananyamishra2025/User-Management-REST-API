@@ -1,0 +1,26 @@
+[
+  {
+    "id": "u-101",
+    "name": "Alice Smith",
+    "email": "alice.smith@example.com",
+    "age": 28,
+    "createdAt": "2026-08-01T10:00:00.000Z",
+    "updatedAt": "2026-08-01T10:00:00.000Z"
+  },
+  {
+    "id": "u-102",
+    "name": "Bob Johnson",
+    "email": "bob.johnson@example.com",
+    "age": 34,
+    "createdAt": "2026-08-02T11:30:00.000Z",
+    "updatedAt": "2026-08-02T11:30:00.000Z"
+  },
+  {
+    "id": "u-103",
+    "name": "Charlie Davis",
+    "email": "charlie.davis@example.com",
+    "age": 22,
+    "createdAt": "2026-08-03T14:15:00.000Z",
+    "updatedAt": "2026-08-03T14:15:00.000Z"
+  }
+]
