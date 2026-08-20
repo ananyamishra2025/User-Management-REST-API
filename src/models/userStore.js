@@ -2,9 +2,10 @@ const fs = require('fs');
 const path = require('path');
 const { v4: uuidv4 } = require('uuid');
 
-const DATA_FILE = path.join(__dirname, '../../data/users.json');
+const PRIMARY_DATA_FILE = path.join(__dirname, '../../data/users.json');
+const VERCEL_DATA_FILE = path.join('/tmp', 'users.json');
 
-// Default initial users if data file doesn't exist
+// Default initial users seed
 const DEFAULT_SEED_USERS = [
   {
     id: "u-101",
@@ -35,40 +36,50 @@ const DEFAULT_SEED_USERS = [
 class UserStore {
   constructor() {
     this.users = [];
+    this.dataFile = this.determineDataFilePath();
     this.loadData();
+  }
+
+  determineDataFilePath() {
+    if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
+      return VERCEL_DATA_FILE;
+    }
+    return PRIMARY_DATA_FILE;
   }
 
   loadData() {
     try {
-      if (fs.existsSync(DATA_FILE)) {
-        const fileContent = fs.readFileSync(DATA_FILE, 'utf-8');
+      if (fs.existsSync(this.dataFile)) {
+        const fileContent = fs.readFileSync(this.dataFile, 'utf-8');
+        this.users = JSON.parse(fileContent);
+      } else if (fs.existsSync(PRIMARY_DATA_FILE)) {
+        const fileContent = fs.readFileSync(PRIMARY_DATA_FILE, 'utf-8');
         this.users = JSON.parse(fileContent);
       } else {
-        this.users = [...DEFAULT_SEED_USERS];
+        this.users = JSON.parse(JSON.stringify(DEFAULT_SEED_USERS));
         this.saveData();
       }
     } catch (err) {
       console.error('Error loading users data file, initializing seed defaults:', err.message);
-      this.users = [...DEFAULT_SEED_USERS];
+      this.users = JSON.parse(JSON.stringify(DEFAULT_SEED_USERS));
     }
   }
 
   saveData() {
     try {
-      const dir = path.dirname(DATA_FILE);
+      const dir = path.dirname(this.dataFile);
       if (!fs.existsSync(dir)) {
         fs.mkdirSync(dir, { recursive: true });
       }
-      fs.writeFileSync(DATA_FILE, JSON.stringify(this.users, null, 2), 'utf-8');
+      fs.writeFileSync(this.dataFile, JSON.stringify(this.users, null, 2), 'utf-8');
     } catch (err) {
-      console.error('Error saving users data file:', err.message);
+      console.error('Data write notice (e.g. serverless environment):', err.message);
     }
   }
 
   getAll({ search, sortBy = 'createdAt', order = 'asc', page, limit } = {}) {
     let result = [...this.users];
 
-    // Filter / Search by name or email
     if (search) {
       const q = search.toLowerCase();
       result = result.filter(u => 
@@ -76,7 +87,6 @@ class UserStore {
       );
     }
 
-    // Sort by field
     if (['name', 'email', 'age', 'createdAt'].includes(sortBy)) {
       result.sort((a, b) => {
         let valA = a[sortBy];
@@ -92,7 +102,6 @@ class UserStore {
 
     const total = result.length;
 
-    // Pagination
     if (page && limit) {
       const pageNum = parseInt(page, 10) || 1;
       const limitNum = parseInt(limit, 10) || 10;
