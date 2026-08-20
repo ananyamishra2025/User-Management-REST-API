@@ -1,20 +1,20 @@
 # User Management REST API
 
-A production-ready, lightweight RESTful API built with **Node.js** and the **Express framework** for managing User entities (`name`, `email`, `age`). Features complete CRUD functionality, strict input validation, JSON data persistence, Swagger OpenAPI interactive documentation, a web dashboard, and a pre-configured Postman Collection.
+A production-ready, lightweight RESTful API built with **Node.js** and the **Express framework** for managing User entity records (`name`, `email`, `age`). Designed with clean architecture, strict input validation, JSON data persistence, interactive Swagger OpenAPI documentation, a human-centered Web Directory dashboard, and an importable Postman Collection.
 
 ---
 
-## 🚀 Features
+## 🌟 Key Features
 
-- **Full CRUD Endpoints**: Create, Read (List & Single), Update (Full & Partial), and Delete users.
-- **Filtering, Sorting & Pagination**: Query users with `?search=`, `?sortBy=`, `?order=`, `?page=`, and `?limit=`.
-- **Validation Middleware**: Uses `express-validator` to enforce non-empty names, valid email formats, unique email constraints, and positive integer ages.
-- **Centralized Error Handling**: Standardized JSON error responses for 400 Bad Request, 404 Not Found, 405 Method Not Allowed, and 500 Internal Server Error.
-- **Data Persistence**: In-memory store with automated JSON file backup (`data/users.json`). Zero database setup required.
-- **Postman Integration**: Pre-built Postman v2.1 collection (`User_Management_API.postman_collection.json`) with assertion test scripts.
-- **Interactive OpenAPI Documentation**: Swagger UI at `/api-docs`.
-- **Visual Web Dashboard**: Interactive UI at `/` for live endpoint testing and real-time user management.
-- **Automated Test Suite**: Supertest & Jest integration tests.
+- **Full CRUD Operations**: Create (`POST`), Read (`GET` list & by ID), Update (`PUT` full & `PATCH` partial), and Delete (`DELETE`) users.
+- **Search, Filtering & Pagination**: Query users using `?search=`, `?sortBy=`, `?order=`, `?page=`, and `?limit=`.
+- **Validation Middleware**: Uses `express-validator` to enforce non-empty names, valid email formats, unique email constraints, and positive integer age limits (0–120).
+- **Centralized Error Handling**: Standardized JSON responses for `400 Bad Request`, `404 Not Found`, `405 Method Not Allowed`, and `500 Internal Server Error`.
+- **Data Persistence**: In-memory repository synchronized with JSON file storage ([`data/users.json`](file:///d:/Internship/SayKet%20Systems/User%20Management%20REST%20API/data/users.json)). Zero external database setup required.
+- **Human-Centered Web Interface**: Clean, authentic user directory UI with initial avatars, age filtering tabs, real-time activity feed, inline toast notifications, and interactive API response console.
+- **Postman Integration**: Pre-built Postman Collection ([`User_Management_API.postman_collection.json`](file:///d:/Internship/SayKet%20Systems/User%20Management%20REST%20API/User_Management_API.postman_collection.json)) with automated test assertions.
+- **Interactive OpenAPI Documentation**: Swagger UI served directly at `/api-docs`.
+- **Automated Test Suite**: Supertest & Jest integration tests covering 100% of endpoints.
 
 ---
 
@@ -28,131 +28,86 @@ A production-ready, lightweight RESTful API built with **Node.js** and the **Exp
 
 ---
 
-## 📁 Project Structure
+## 📂 Project Structure
 
 ```text
 User Management REST API/
 ├── data/
-│   └── users.json                  # Persistent JSON data storage
+│   └── users.json                  # Persistent JSON storage file
 ├── src/
 │   ├── middleware/
-│   │   ├── errorHandler.js          # Centralized error handling
+│   │   ├── errorHandler.js          # Centralized error middleware
 │   │   └── validateUser.js          # express-validator rules
 │   ├── models/
-│   │   └── userStore.js             # Data access layer & persistence logic
+│   │   └── userStore.js             # Data access layer & file sync
 │   ├── public/
-│   │   └── index.html               # Web dashboard & interactive console
+│   │   └── index.html               # Human-centered web dashboard & API console
 │   ├── routes/
-│   │   └── userRoutes.js            # Express CRUD routes
-│   ├── app.js                       # Express app & Swagger UI setup
+│   │   └── userRoutes.js            # Express CRUD router
+│   ├── app.js                       # Express app & Swagger UI configuration
 │   └── server.js                    # HTTP server entrypoint
 ├── tests/
-│   └── userApi.test.js              # Jest & Supertest integration suite
-├── User_Management_API.postman_collection.json  # Postman collection
+│   └── userApi.test.js              # Jest & Supertest integration test suite
+├── User_Management_API.postman_collection.json  # Importable Postman Collection
+├── .env                             # Environment configuration
+├── .env.example                     # Environment template
+├── .gitignore                       # Git ignore rules
 ├── package.json
 └── README.md
 ```
 
 ---
 
-## ⚡ Quick Start
+## 🚀 Quick Start Guide
 
 ### 1. Install Dependencies
 ```bash
 npm install
 ```
 
-### 2. Start the API Server
+### 2. Launch the Application
 ```bash
 npm start
 ```
-*or for development mode with hot reload:*
+*For development mode with automatic restart:*
 ```bash
 npm run dev
 ```
 
-The server will launch at `http://localhost:3000`:
-- **Web Dashboard**: [http://localhost:3000/](http://localhost:3000/)
-- **Swagger Docs**: [http://localhost:3000/api-docs](http://localhost:3000/api-docs)
+The application will start at `http://localhost:3000`:
+- **Web Directory & Dashboard**: [http://localhost:3000/](http://localhost:3000/)
+- **Swagger OpenAPI Docs**: [http://localhost:3000/api-docs](http://localhost:3000/api-docs)
 - **Health Check**: [http://localhost:3000/health](http://localhost:3000/health)
 
 ---
 
 ## 📬 API Endpoint Documentation
 
-| Method | Endpoint | Description | Request Body | Status Code |
+| Method | Endpoint Path | Description | Request Body / Parameters | Success Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **GET** | `/health` | Server health & uptime check | None | `200 OK` |
-| **GET** | `/api/users` | Retrieve all users (supports filtering & pagination) | None | `200 OK` |
-| **GET** | `/api/users/:id` | Retrieve single user by ID | None | `200 OK` / `404 Not Found` |
-| **POST** | `/api/users` | Create a new user | `{ "name": "...", "email": "...", "age": 28 }` | `201 Created` / `400 Bad Request` |
-| **PUT** | `/api/users/:id` | Full update of user record | `{ "name": "...", "email": "...", "age": 29 }` | `200 OK` / `400` / `404` |
-| **PATCH** | `/api/users/:id` | Partial update of user fields | Any of: `{ "name" }`, `{ "email" }`, or `{ "age" }` | `200 OK` / `400` / `404` |
-| **DELETE**| `/api/users/:id` | Delete user by ID | None | `200 OK` / `404 Not Found` |
-| **POST** | `/api/users/reset`| Reset store to initial seed users | None | `200 OK` |
+| **GET** | `/health` | Server health and uptime status | None | `200 OK` |
+| **GET** | `/api/users` | List users (supports search & pagination) | Query params: `?search=`, `?page=`, `?limit=` | `200 OK` |
+| **GET** | `/api/users/:id` | Retrieve single user by ID | Path parameter: `id` | `200 OK` / `404` |
+| **POST** | `/api/users` | Create a new user record | `{ "name": "...", "email": "...", "age": 28 }` | `201 Created` / `400` |
+| **PUT** | `/api/users/:id` | Full update of user record | All fields: `{ "name" }`, `{ "email" }`, `{ "age" }` | `200 OK` / `400` / `404` |
+| **PATCH** | `/api/users/:id` | Partial update of user record | Any of: `{ "name" }`, `{ "email" }`, or `{ "age" }` | `200 OK` / `400` / `404` |
+| **DELETE**| `/api/users/:id` | Delete user record by ID | Path parameter: `id` | `200 OK` / `404` |
+| **POST** | `/api/users/reset`| Reset store to default seed users | None | `200 OK` |
 
 ---
 
-## 📮 Testing Endpoints with Postman
+## 📮 Testing with Postman
 
 1. Open **Postman**.
-2. Click **Import** in the top left corner.
-3. Select the `User_Management_API.postman_collection.json` file located in the root directory.
-4. Run individual requests or use the **Collection Runner** to execute all tests automatically.
-
-### Sample Request & Response Payloads
-
-#### Create User (`POST /api/users`)
-**Request Body**:
-```json
-{
-  "name": "Eva Green",
-  "email": "eva.green@example.com",
-  "age": 30
-}
-```
-
-**Response (`201 Created`)**:
-```json
-{
-  "success": true,
-  "message": "User created successfully",
-  "data": {
-    "id": "e4b9c1d2-3f4a-5b6c-7d8e-9f0a1b2c3d4e",
-    "name": "Eva Green",
-    "email": "eva.green@example.com",
-    "age": 30,
-    "createdAt": "2026-08-11T13:25:00.000Z",
-    "updatedAt": "2026-08-11T13:25:00.000Z"
-  }
-}
-```
-
-#### Validation Error Example (`400 Bad Request`)
-```json
-{
-  "success": false,
-  "error": "Validation Error",
-  "details": [
-    {
-      "field": "email",
-      "message": "Please provide a valid email address",
-      "value": "invalid-email"
-    },
-    {
-      "field": "age",
-      "message": "Age must be an integer between 0 and 120",
-      "value": -5
-    }
-  ]
-}
-```
+2. Click **Import** (top left).
+3. Select the file [`User_Management_API.postman_collection.json`](file:///d:/Internship/SayKet%20Systems/User%20Management%20REST%20API/User_Management_API.postman_collection.json) from the repository root.
+4. Execute individual requests or use the **Collection Runner** to run the complete automated test suite in Postman.
 
 ---
 
-## 🧪 Running Automated Tests
+## 🧪 Running Automated Unit & Integration Tests
 
-Run the automated integration test suite powered by Jest and Supertest:
+Execute the automated test suite powered by Jest and Supertest:
 
 ```bash
 npm test
